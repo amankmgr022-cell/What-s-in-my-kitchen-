@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kitchen.amankmgr022.workers.dev/sitemap.xml
