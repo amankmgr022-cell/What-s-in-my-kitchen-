@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
 import PopularRecipesPage from './pages/PopularRecipesPage';
@@ -6,11 +7,13 @@ import FindRecipesPage from './pages/FindRecipesPage';
 import RecipeDetailPage from './pages/RecipeDetailPage';
 import FavouritesPage from './pages/FavouritesPage';
 import AboutPage from './pages/AboutPage';
+import NotFoundPage from './pages/NotFoundPage';
 import { ALL_LIBRARY_INGREDIENTS } from './data/ingredientLibrary';
 import {
   evaluateAllRecipes,
   getAllRecipes,
   getRecipeIngredientNames,
+  getRecipePath,
 } from './services/recipeRepository';
 import type { MatchResult, PageId, RecipeFilters } from './types/recipe';
 import {
@@ -19,6 +22,12 @@ import {
   normalizeIngredient,
   saveToStorage,
 } from './utils/ingredientMatcher';
+import {
+  applyDocumentSEO,
+  buildHomeSEO,
+  buildNotFoundSEO,
+  buildStaticPageSEO,
+} from './utils/seo';
 
 const STORAGE_KEYS = {
   FAVOURITES: 'wimk_favourites_v1',
@@ -35,10 +44,27 @@ const DEFAULT_FILTERS: RecipeFilters = {
   sortBy: 'best-match',
 };
 
+const PAGE_TO_PATH: Record<Exclude<PageId, 'detail'>, string> = {
+  home: '/',
+  popular: '/popular',
+  find: '/find',
+  favourites: '/favourites',
+  about: '/about',
+};
+
+function getActivePageFromPath(pathname: string): PageId {
+  if (pathname === '/') return 'home';
+  if (pathname === '/popular') return 'popular';
+  if (pathname === '/find') return 'find';
+  if (pathname === '/favourites') return 'favourites';
+  if (pathname === '/about') return 'about';
+  if (pathname.startsWith('/recipes/')) return 'detail';
+  return 'find';
+}
+
 export default function App() {
-  const [activePage, setActivePage] = useState<PageId>('home');
-  const [previousPage, setPreviousPage] = useState<PageId>('find');
-  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>(() => {
     const saved = loadFromStorage<string[]>(STORAGE_KEYS.INGREDIENTS, []);
@@ -60,6 +86,29 @@ export default function App() {
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.FAVOURITES, favourites);
   }, [favourites]);
+
+  // Scroll to top cleanly when navigating between routes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
+  // Apply SEO metadata for non-recipe routes (RecipeDetailPage manages /recipes/:slug)
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === '/') {
+      applyDocumentSEO(buildHomeSEO());
+    } else if (path === '/popular') {
+      applyDocumentSEO(buildStaticPageSEO('/popular', recipes.length));
+    } else if (path === '/find') {
+      applyDocumentSEO(buildStaticPageSEO('/find', recipes.length));
+    } else if (path === '/favourites') {
+      applyDocumentSEO(buildStaticPageSEO('/favourites', recipes.length));
+    } else if (path === '/about') {
+      applyDocumentSEO(buildStaticPageSEO('/about', recipes.length));
+    } else if (!path.startsWith('/recipes/')) {
+      applyDocumentSEO(buildNotFoundSEO());
+    }
+  }, [location.pathname, recipes.length]);
 
   const allKnownIngredients = useMemo(() => {
     const map = new Map<string, string>();
@@ -105,91 +154,99 @@ export default function App() {
   };
 
   const handleNavigate = (pageId: PageId) => {
-    setActivePage(pageId);
-    setSelectedRecipeId(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (pageId === 'detail') return;
+    navigate(PAGE_TO_PATH[pageId]);
   };
 
   const handleOpenRecipe = (recipeId: string) => {
-    if (activePage !== 'detail') setPreviousPage(activePage);
-    setSelectedRecipeId(recipeId);
-    setActivePage('detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigate(getRecipePath(recipeId), {
+      state: { from: `${location.pathname}${location.search}` },
+    });
   };
+
+  const activePage = getActivePageFromPath(location.pathname);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#1E2421]">
       <Navbar
-        activePage={activePage === 'detail' ? previousPage : activePage}
-        isHome={activePage === 'home'}
+        activePage={activePage}
+        isHome={location.pathname === '/'}
         onNavigate={handleNavigate}
         favouritesCount={favourites.length}
       />
 
       <main className="flex-1">
-        {activePage === 'home' && (
-          <HomePage recipeCount={recipes.length} onNavigate={handleNavigate} />
-        )}
-
-        {activePage === 'popular' && (
-          <PopularRecipesPage
-            evaluatedRecipesMap={evaluatedRecipesMap}
-            hasSelectedIngredients={selectedIngredients.length > 0}
-            favourites={favourites}
-            onToggleFavourite={handleToggleFavourite}
-            onOpenRecipe={handleOpenRecipe}
-            onNavigate={handleNavigate}
-            totalRecipeCount={recipes.length}
+        <Routes>
+          <Route
+            path="/"
+            element={<HomePage recipeCount={recipes.length} onNavigate={handleNavigate} />}
           />
-        )}
-
-        {activePage === 'find' && (
-          <FindRecipesPage
-            recipes={recipes}
-            evaluatedRecipes={evaluatedRecipes}
-            selectedIngredients={selectedIngredients}
-            onAddIngredient={handleAddIngredient}
-            onRemoveIngredient={handleRemoveIngredient}
-            onClearAll={() => setSelectedIngredients([])}
-            allKnownIngredients={allKnownIngredients}
-            favourites={favourites}
-            onToggleFavourite={handleToggleFavourite}
-            onOpenRecipe={handleOpenRecipe}
-            filters={filters}
-            onChangeFilters={setFilters}
-            onResetFilters={() => setFilters(DEFAULT_FILTERS)}
+          <Route
+            path="/popular"
+            element={
+              <PopularRecipesPage
+                evaluatedRecipesMap={evaluatedRecipesMap}
+                hasSelectedIngredients={selectedIngredients.length > 0}
+                favourites={favourites}
+                onToggleFavourite={handleToggleFavourite}
+                onOpenRecipe={handleOpenRecipe}
+                onNavigate={handleNavigate}
+                totalRecipeCount={recipes.length}
+              />
+            }
           />
-        )}
-
-        {activePage === 'detail' && (
-          <RecipeDetailPage
-            matchResult={selectedRecipeId ? evaluatedRecipesMap.get(selectedRecipeId) : undefined}
-            hasSelectedIngredients={selectedIngredients.length > 0}
-            isFavourite={selectedRecipeId ? favourites.includes(selectedRecipeId) : false}
-            onToggleFavourite={handleToggleFavourite}
-            onBack={() => {
-              setActivePage(previousPage || 'find');
-              setSelectedRecipeId(null);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onAddIngredient={handleAddIngredient}
+          <Route
+            path="/find"
+            element={
+              <FindRecipesPage
+                recipes={recipes}
+                evaluatedRecipes={evaluatedRecipes}
+                selectedIngredients={selectedIngredients}
+                onAddIngredient={handleAddIngredient}
+                onRemoveIngredient={handleRemoveIngredient}
+                onClearAll={() => setSelectedIngredients([])}
+                allKnownIngredients={allKnownIngredients}
+                favourites={favourites}
+                onToggleFavourite={handleToggleFavourite}
+                onOpenRecipe={handleOpenRecipe}
+                filters={filters}
+                onChangeFilters={setFilters}
+                onResetFilters={() => setFilters(DEFAULT_FILTERS)}
+              />
+            }
           />
-        )}
-
-        {activePage === 'favourites' && (
-          <FavouritesPage
-            evaluatedRecipes={evaluatedRecipes}
-            favourites={favourites}
-            hasSelectedIngredients={selectedIngredients.length > 0}
-            onToggleFavourite={handleToggleFavourite}
-            onOpenRecipe={handleOpenRecipe}
-            onNavigate={handleNavigate}
+          <Route path="/recipes" element={<Navigate to="/find" replace />} />
+          <Route
+            path="/recipes/:slug"
+            element={
+              <RecipeDetailPage
+                evaluatedRecipesMap={evaluatedRecipesMap}
+                hasSelectedIngredients={selectedIngredients.length > 0}
+                favourites={favourites}
+                onToggleFavourite={handleToggleFavourite}
+                onAddIngredient={handleAddIngredient}
+              />
+            }
           />
-        )}
-
-        {activePage === 'about' && (
-          <AboutPage onNavigate={handleNavigate} recipeCount={recipes.length} />
-        )}
+          <Route
+            path="/favourites"
+            element={
+              <FavouritesPage
+                evaluatedRecipes={evaluatedRecipes}
+                favourites={favourites}
+                hasSelectedIngredients={selectedIngredients.length > 0}
+                onToggleFavourite={handleToggleFavourite}
+                onOpenRecipe={handleOpenRecipe}
+                onNavigate={handleNavigate}
+              />
+            }
+          />
+          <Route
+            path="/about"
+            element={<AboutPage onNavigate={handleNavigate} recipeCount={recipes.length} />}
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
 
       <footer className="bg-white border-t border-[#E4DFD3] py-6 mt-auto">
@@ -199,21 +256,21 @@ export default function App() {
             with what you already have.
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <button type="button" onClick={() => handleNavigate('home')} className="hover:text-[#2D8A4E] transition-colors">
+            <Link to="/" className="hover:text-[#2D8A4E] transition-colors">
               Home
-            </button>
-            <button type="button" onClick={() => handleNavigate('popular')} className="hover:text-[#2D8A4E] transition-colors">
+            </Link>
+            <Link to="/popular" className="hover:text-[#2D8A4E] transition-colors">
               Popular Recipes
-            </button>
-            <button type="button" onClick={() => handleNavigate('find')} className="hover:text-[#2D8A4E] transition-colors">
+            </Link>
+            <Link to="/find" className="hover:text-[#2D8A4E] transition-colors">
               Find Recipes
-            </button>
-            <button type="button" onClick={() => handleNavigate('favourites')} className="hover:text-[#2D8A4E] transition-colors">
+            </Link>
+            <Link to="/favourites" className="hover:text-[#2D8A4E] transition-colors">
               Favourites
-            </button>
-            <button type="button" onClick={() => handleNavigate('about')} className="hover:text-[#2D8A4E] transition-colors">
+            </Link>
+            <Link to="/about" className="hover:text-[#2D8A4E] transition-colors">
               About
-            </button>
+            </Link>
           </div>
         </div>
       </footer>

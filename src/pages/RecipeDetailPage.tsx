@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Heart, Minus, Plus } from 'lucide-react';
 import RecipeImage from '../components/RecipeImage';
+import NotFoundPage from './NotFoundPage';
+import { getRecipeBySlug, getRecipeSlug } from '../services/recipeRepository';
 import type { IngredientItem, MatchResult } from '../types/recipe';
 import { normalizeIngredient, scaleQuantity } from '../utils/ingredientMatcher';
+import { applyDocumentSEO, buildNotFoundSEO, buildRecipeSEO } from '../utils/seo';
 
 const FOOD_TYPE_LABELS: Record<string, string> = {
   vegetarian: 'Vegetarian',
@@ -12,23 +16,31 @@ const FOOD_TYPE_LABELS: Record<string, string> = {
 };
 
 interface RecipeDetailPageProps {
-  matchResult: MatchResult | undefined;
+  evaluatedRecipesMap: Map<string, MatchResult>;
   hasSelectedIngredients: boolean;
-  isFavourite: boolean;
+  favourites: string[];
   onToggleFavourite: (id: string) => void;
-  onBack: () => void;
   onAddIngredient: (name: string) => void;
 }
 
 export default function RecipeDetailPage({
-  matchResult,
+  evaluatedRecipesMap,
   hasSelectedIngredients,
-  isFavourite,
+  favourites,
   onToggleFavourite,
-  onBack,
   onAddIngredient,
 }: RecipeDetailPageProps) {
+  const { slug = '' } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const decodedSlug = decodeURIComponent(slug).trim();
+
+  const matchedRecipe = getRecipeBySlug(decodedSlug);
+  const canonicalSlug = matchedRecipe ? getRecipeSlug(matchedRecipe.id) : null;
+  const matchResult = matchedRecipe ? evaluatedRecipesMap.get(matchedRecipe.id) : undefined;
   const recipe = matchResult?.recipe;
+  const isFavourite = recipe ? favourites.includes(recipe.id) : false;
+
   const [servings, setServings] = useState(recipe?.servings || 2);
   const [preppedSet, setPreppedSet] = useState<Set<string>>(() => new Set());
 
@@ -39,28 +51,31 @@ export default function RecipeDetailPage({
     }
   }, [recipe?.id]);
 
-  if (!recipe || !matchResult) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
-        <div className="bg-white border border-[#E4DFD3] rounded-xl p-10 text-center">
-          <h1 className="font-display text-2xl font-semibold text-[#1E2421] mb-2">
-            Recipe not found
-          </h1>
-          <p className="text-sm text-[#525F58] mb-6">
-            We could not load that recipe. Please return to the results list.
-          </p>
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2D8A4E] hover:bg-[#236E3E] rounded-lg transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to results
-          </button>
-        </div>
-      </div>
-    );
+  useEffect(() => {
+    if (recipe && canonicalSlug) {
+      applyDocumentSEO(buildRecipeSEO(recipe, canonicalSlug));
+    } else {
+      applyDocumentSEO(buildNotFoundSEO());
+    }
+  }, [recipe, canonicalSlug]);
+
+  // Redirect non-canonical casing/whitespace variants to the canonical lowercase slug
+  if (matchedRecipe && canonicalSlug && decodedSlug !== canonicalSlug) {
+    return <Navigate to={`/recipes/${canonicalSlug}`} replace />;
   }
+
+  if (!recipe || !matchResult) {
+    return <NotFoundPage missingSlug={decodedSlug || slug} />;
+  }
+
+  const fromPath = (location.state as { from?: string } | null)?.from;
+  const handleBack = () => {
+    if (fromPath && fromPath.startsWith('/')) {
+      navigate(fromPath);
+    } else {
+      navigate('/find');
+    }
+  };
 
   const {
     matchPercentage,
@@ -154,10 +169,24 @@ export default function RecipeDetailPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#525F58] flex flex-wrap items-center gap-1.5">
+        <Link to="/" className="hover:text-[#2D8A4E] transition-colors">
+          Home
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link to="/find" className="hover:text-[#2D8A4E] transition-colors">
+          Find Recipes
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-[#1E2421] font-medium truncate max-w-[260px]" aria-current="page">
+          {recipe.name}
+        </span>
+      </nav>
+
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <button
           type="button"
-          onClick={onBack}
+          onClick={handleBack}
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#1E2421] bg-white border border-[#E4DFD3] rounded-lg hover:bg-[#F2EFE6] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />

@@ -1,27 +1,37 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import type { PageId } from '../types/recipe';
+
+const PAGE_PATHS: Record<Exclude<PageId, 'detail'>, string> = {
+  home: '/',
+  popular: '/popular',
+  find: '/find',
+  favourites: '/favourites',
+  about: '/about',
+};
 
 interface NavbarProps {
   activePage: PageId;
   isHome: boolean;
-  onNavigate: (page: PageId) => void;
+  onNavigate?: (page: PageId) => void;
   favouritesCount: number;
 }
 
-export default function Navbar({ activePage, isHome, onNavigate, favouritesCount }: NavbarProps) {
+export default function Navbar({ activePage, isHome, favouritesCount }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const navItems: Array<{ id: PageId; label: string; meta?: string }> = [
-    { id: 'home', label: 'Home' },
-    { id: 'popular', label: 'Popular Recipes' },
-    { id: 'find', label: 'Find Recipes' },
+  const navItems: Array<{ id: Exclude<PageId, 'detail'>; label: string; to: string; meta?: string }> = [
+    { id: 'home', label: 'Home', to: PAGE_PATHS.home },
+    { id: 'popular', label: 'Popular Recipes', to: PAGE_PATHS.popular },
+    { id: 'find', label: 'Find Recipes', to: PAGE_PATHS.find },
     {
       id: 'favourites',
       label: 'Favourites',
+      to: PAGE_PATHS.favourites,
       meta: favouritesCount > 0 ? String(favouritesCount) : undefined,
     },
-    { id: 'about', label: 'About' },
+    { id: 'about', label: 'About', to: PAGE_PATHS.about },
   ];
 
   useEffect(() => {
@@ -37,11 +47,6 @@ export default function Navbar({ activePage, isHome, onNavigate, favouritesCount
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [menuOpen]);
-
-  const handleSelect = (pageId: PageId) => {
-    onNavigate(pageId);
-    setMenuOpen(false);
-  };
 
   return (
     <>
@@ -106,10 +111,10 @@ export default function Navbar({ activePage, isHome, onNavigate, favouritesCount
               {navItems.map((item) => {
                 const isActive = activePage === item.id;
                 return (
-                  <button
+                  <Link
                     key={item.id}
-                    type="button"
-                    onClick={() => handleSelect(item.id)}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-left text-base font-medium transition-colors whitespace-nowrap ${
                       isActive
@@ -123,19 +128,19 @@ export default function Navbar({ activePage, isHome, onNavigate, favouritesCount
                         {item.meta}
                       </span>
                     )}
-                  </button>
+                  </Link>
                 );
               })}
             </div>
 
             <div className="p-4 border-t border-[#E4DFD3]">
-              <button
-                type="button"
-                onClick={() => handleSelect('find')}
-                className="w-full px-4 py-3 text-sm font-semibold text-white bg-[#E86F2C] hover:bg-[#C9581A] rounded-lg transition-colors whitespace-nowrap"
+              <Link
+                to="/find"
+                onClick={() => setMenuOpen(false)}
+                className="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-[#E86F2C] hover:bg-[#C9581A] rounded-lg transition-colors whitespace-nowrap"
               >
                 Start Cooking
-              </button>
+              </Link>
             </div>
           </nav>
         </div>

@@ -5,11 +5,13 @@ import {
   normalizeIngredient,
   sortEvaluatedRecipes,
 } from '../utils/ingredientMatcher';
+import { buildRecipeSlugIndexes, type RecipeSlugEntry } from '../utils/recipeSlug';
 
-// Precomputed indexes so searching and filtering remain fast as the catalog scales to 5,000+ recipes.
+// Precomputed indexes so searching, filtering, and slug routing remain fast at 5,000+ recipes.
 const recipeById = new Map<string, Recipe>();
 const cuisineSet = new Set<string>();
 const ingredientPoolMap = new Map<string, string>();
+const slugIndexes = buildRecipeSlugIndexes(localRecipes);
 
 for (const recipe of localRecipes) {
   recipeById.set(recipe.id, recipe);
@@ -32,6 +34,24 @@ export function getRecipeCount(): number {
 
 export function getRecipeById(id: string): Recipe | null {
   return recipeById.get(id) || null;
+}
+
+export function getRecipeSlug(recipeId: string): string | null {
+  return slugIndexes.slugById.get(recipeId) || null;
+}
+
+export function getRecipeBySlug(slug: string): Recipe | null {
+  const normalized = (slug || '').trim().toLowerCase();
+  return slugIndexes.recipeBySlug.get(normalized) || null;
+}
+
+export function getRecipePath(recipeId: string): string {
+  const slug = getRecipeSlug(recipeId);
+  return slug ? `/recipes/${slug}` : '/find';
+}
+
+export function getRecipeSlugEntries(): RecipeSlugEntry[] {
+  return slugIndexes.entries;
 }
 
 export function getAvailableCuisines(): string[] {

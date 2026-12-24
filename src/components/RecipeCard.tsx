@@ -1,4 +1,6 @@
+import { Link, useLocation } from 'react-router-dom';
 import { Heart } from 'lucide-react';
+import { getRecipePath } from '../services/recipeRepository';
 import type { MatchResult } from '../types/recipe';
 import RecipeImage from './RecipeImage';
 
@@ -14,7 +16,7 @@ interface RecipeCardProps {
   hasSelectedIngredients: boolean;
   isFavourite: boolean;
   onToggleFavourite: (recipeId: string) => void;
-  onOpenRecipe: (recipeId: string) => void;
+  onOpenRecipe?: (recipeId: string) => void;
 }
 
 export default function RecipeCard({
@@ -22,8 +24,8 @@ export default function RecipeCard({
   hasSelectedIngredients,
   isFavourite,
   onToggleFavourite,
-  onOpenRecipe,
 }: RecipeCardProps) {
+  const location = useLocation();
   const {
     recipe,
     matchPercentage,
@@ -33,6 +35,7 @@ export default function RecipeCard({
     totalEssential,
   } = matchResult;
 
+  const recipeUrl = getRecipePath(recipe.id);
   const dietLabel = FOOD_TYPE_LABELS[recipe.foodType] || recipe.foodType;
   const matchColor =
     matchPercentage === 100
@@ -44,17 +47,7 @@ export default function RecipeCard({
       : 'text-[#525F58]';
 
   return (
-    <article
-      onClick={() => onOpenRecipe(recipe.id)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpenRecipe(recipe.id);
-        }
-      }}
-      tabIndex={0}
-      className="group bg-white border border-[#E4DFD3] rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CFC8B7] hover:shadow-[0_10px_28px_rgba(30,36,33,0.08)] focus-visible:ring-2 focus-visible:ring-[#2D8A4E]"
-    >
+    <article className="relative group bg-white border border-[#E4DFD3] rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CFC8B7] hover:shadow-[0_10px_28px_rgba(30,36,33,0.08)] focus-within:ring-2 focus-within:ring-[#2D8A4E]">
       <div className="relative aspect-[4/3] bg-[#F2EFE6] overflow-hidden">
         <RecipeImage
           recipe={recipe}
@@ -67,12 +60,13 @@ export default function RecipeCard({
         <button
           type="button"
           onClick={(e) => {
+            e.preventDefault();
             e.stopPropagation();
             onToggleFavourite(recipe.id);
           }}
           aria-label={isFavourite ? `Remove ${recipe.name} from favourites` : `Save ${recipe.name} to favourites`}
           aria-pressed={isFavourite}
-          className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center border shadow-xs transition-all ${
+          className={`absolute top-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center border shadow-xs transition-all ${
             isFavourite
               ? 'bg-white border-white text-[#D63638]'
               : 'bg-white/90 border-white/60 text-[#1E2421] hover:bg-white'
@@ -98,7 +92,13 @@ export default function RecipeCard({
         </p>
 
         <h3 className="font-display text-lg font-semibold text-[#1E2421] leading-snug mb-1.5 group-hover:text-[#2D8A4E] transition-colors">
-          {recipe.name}
+          <Link
+            to={recipeUrl}
+            state={{ from: `${location.pathname}${location.search}` }}
+            className="focus:outline-none after:absolute after:inset-0 after:z-10"
+          >
+            {recipe.name}
+          </Link>
         </h3>
 
         <p className="text-sm text-[#525F58] leading-relaxed line-clamp-2 flex-1">
