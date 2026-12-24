@@ -211,7 +211,7 @@ export default function RecipeDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-white border border-[#E4DFD3] rounded-2xl p-5 sm:p-7 mb-8">
         <div className="lg:col-span-6 flex flex-col gap-2">
           <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F2EFE6]">
-            <RecipeImage recipe={recipe} />
+            <RecipeImage recipe={recipe} size="detail" />
           </div>
           {recipe.imageCredit && (
             <p className="text-xs text-[#525F58]">

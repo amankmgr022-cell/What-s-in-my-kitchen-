@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Home kitchen dish placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6F1E7"/>
+      <stop offset="55%" stop-color="#EDE4D3"/>
+      <stop offset="100%" stop-color="#E2EAE1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <ellipse cx="400" cy="220" rx="310" ry="180" fill="url(#glow)"/>
+  <g opacity="0.22" stroke="#2D8A4E" fill="none" stroke-width="2">
+    <circle cx="400" cy="250" r="190" stroke-dasharray="6 10"/>
+    <circle cx="400" cy="250" r="146"/>
+  </g>
+  <g opacity="0.14" fill="#E86F2C">
+    <circle cx="112" cy="96" r="28"/>
+    <circle cx="696" cy="408" r="38"/>
+  </g>
+  <g opacity="0.12" fill="#2D8A4E">
+    <circle cx="710" cy="108" r="22"/>
+    <circle cx="96" cy="404" r="24"/>
+  </g>
+</svg>

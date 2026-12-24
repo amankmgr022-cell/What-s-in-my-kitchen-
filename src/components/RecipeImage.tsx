@@ -40,12 +40,24 @@ const CUISINE_SURFACES: Record<string, string> = {
   International: 'from-[#EBF2EC] to-[#D6E6D9]',
 };
 
+const FALLBACK_IMAGE_URL = '/images/recipe-fallback.svg';
+
+function getWikimediaSizedUrl(url: string, width: number): string | null {
+  if (!url.includes('commons.wikimedia.org/wiki/Special:FilePath/')) return null;
+  if (/[?&]width=\d+/.test(url)) {
+    return url.replace(/([?&]width=)\d+/, `$1${width}`);
+  }
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}width=${width}`;
+}
+
 interface RecipeImageProps {
   recipe: Recipe;
   className?: string;
+  size?: 'card' | 'detail';
 }
 
-export default function RecipeImage({ recipe, className = '' }: RecipeImageProps) {
+export default function RecipeImage({ recipe, className = '', size = 'card' }: RecipeImageProps) {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
@@ -56,26 +68,49 @@ export default function RecipeImage({ recipe, className = '' }: RecipeImageProps
     const surface = CUISINE_SURFACES[recipe?.cuisine] || 'from-[#EBF2EC] to-[#D6E6D9]';
     return (
       <div
-        className={`w-full h-full bg-gradient-to-br ${surface} flex flex-col items-center justify-center p-6 text-center select-none ${className}`}
+        className={`relative w-full h-full overflow-hidden bg-gradient-to-br ${surface} flex flex-col items-center justify-center p-6 text-center select-none ${className}`}
         role="img"
         aria-label={`${recipe?.name || 'Recipe'} culinary illustration`}
       >
-        <div className="w-12 h-12 rounded-full bg-white/80 flex items-center justify-center text-[#2D8A4E] mb-3">
-          <UtensilsCrossed className="w-5 h-5" strokeWidth={1.75} />
+        <img
+          src={FALLBACK_IMAGE_URL}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-multiply pointer-events-none"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="relative z-10 flex flex-col items-center">
+          <div className="w-12 h-12 rounded-full bg-white/85 flex items-center justify-center text-[#2D8A4E] mb-3 shadow-sm">
+            <UtensilsCrossed className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <p className="font-display text-base font-medium text-[#1E2421] leading-snug max-w-[18ch]">
+            {recipe?.name || 'Home Kitchen Dish'}
+          </p>
+          <p className="mt-1 text-xs font-medium text-[#525F58]">
+            {recipe?.cuisine || 'Home Kitchen'}
+          </p>
         </div>
-        <p className="font-display text-base font-medium text-[#1E2421] leading-snug max-w-[18ch]">
-          {recipe?.name || 'Home Kitchen Dish'}
-        </p>
-        <p className="mt-1 text-xs font-medium text-[#525F58]">
-          {recipe?.cuisine || 'Home Kitchen'}
-        </p>
       </div>
     );
   }
 
+  const thumb500 = getWikimediaSizedUrl(recipe.image, 500);
+  const thumb800 = getWikimediaSizedUrl(recipe.image, 800);
+  const isWikimedia = Boolean(thumb500 && thumb800);
+  const src = size === 'card' && thumb500 ? thumb500 : recipe.image;
+  const srcSet = isWikimedia ? `${thumb500} 500w, ${thumb800} 800w` : undefined;
+  const sizes = isWikimedia
+    ? size === 'detail'
+      ? '(max-width: 1024px) 100vw, 800px'
+      : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px'
+    : undefined;
+
   return (
     <img
-      src={recipe.image}
+      src={src}
+      srcSet={srcSet}
+      sizes={sizes}
       alt={recipe.name}
       className={`w-full h-full object-cover ${className}`}
       loading="lazy"

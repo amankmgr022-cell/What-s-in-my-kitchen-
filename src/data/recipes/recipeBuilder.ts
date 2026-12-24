@@ -1,5 +1,6 @@
 import type { Difficulty, FoodType, Recipe } from '../../types/recipe';
 import { RECIPE_IMAGES } from './imageRegistry';
+import { GENERATED_RECIPE_IMAGES } from './generatedImageRegistry';
 
 type RawIngredientTuple = [name: string, quantity: number, unit: string];
 
@@ -18,11 +19,12 @@ export function makeRecipe(
   optionals: RawIngredientTuple[],
   instructions: string[]
 ): Recipe {
-  const imgMeta = RECIPE_IMAGES[imgKey] || {
-    url: '',
-    credit: 'Built-in dish illustration',
-    sourceUrl: '',
-  };
+  const imgMeta = RECIPE_IMAGES[imgKey] ||
+    GENERATED_RECIPE_IMAGES[id] || {
+      url: '',
+      credit: 'Built-in dish illustration',
+      sourceUrl: '',
+    };
 
   return {
     id,

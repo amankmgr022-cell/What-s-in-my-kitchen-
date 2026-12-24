@@ -94,6 +94,7 @@ function writeSitemapAndRobots(): void {
   const staticEntries = [
     { loc: `${SITE_URL}/`, changefreq: 'weekly', priority: '1.0' },
     { loc: `${SITE_URL}/popular`, changefreq: 'weekly', priority: '0.8' },
+    { loc: `${SITE_URL}/recipes`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${SITE_URL}/find`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${SITE_URL}/about`, changefreq: 'monthly', priority: '0.5' },
   ];
@@ -212,7 +213,12 @@ function writeStaticRouteHtml(): void {
   fs.writeFileSync(templatePath, homeHtml, 'utf8');
 
   // Static public routes
-  const staticPaths: Array<'/popular' | '/find' | '/about'> = ['/popular', '/find', '/about'];
+  const staticPaths: Array<'/popular' | '/recipes' | '/find' | '/about'> = [
+    '/popular',
+    '/recipes',
+    '/find',
+    '/about',
+  ];
   for (const routePath of staticPaths) {
     const outDir = path.join(DIST_DIR, routePath.slice(1));
     fs.mkdirSync(outDir, { recursive: true });

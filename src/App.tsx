@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
 import PopularRecipesPage from './pages/PopularRecipesPage';
+import RecipesPage from './pages/RecipesPage';
 import FindRecipesPage from './pages/FindRecipesPage';
 import RecipeDetailPage from './pages/RecipeDetailPage';
 import FavouritesPage from './pages/FavouritesPage';
@@ -47,6 +48,7 @@ const DEFAULT_FILTERS: RecipeFilters = {
 const PAGE_TO_PATH: Record<Exclude<PageId, 'detail'>, string> = {
   home: '/',
   popular: '/popular',
+  recipes: '/recipes',
   find: '/find',
   favourites: '/favourites',
   about: '/about',
@@ -55,6 +57,7 @@ const PAGE_TO_PATH: Record<Exclude<PageId, 'detail'>, string> = {
 function getActivePageFromPath(pathname: string): PageId {
   if (pathname === '/') return 'home';
   if (pathname === '/popular') return 'popular';
+  if (pathname === '/recipes' || pathname === '/recipes/') return 'recipes';
   if (pathname === '/find') return 'find';
   if (pathname === '/favourites') return 'favourites';
   if (pathname === '/about') return 'about';
@@ -99,6 +102,8 @@ export default function App() {
       applyDocumentSEO(buildHomeSEO());
     } else if (path === '/popular') {
       applyDocumentSEO(buildStaticPageSEO('/popular', recipes.length));
+    } else if (path === '/recipes' || path === '/recipes/') {
+      applyDocumentSEO(buildStaticPageSEO('/recipes', recipes.length));
     } else if (path === '/find') {
       applyDocumentSEO(buildStaticPageSEO('/find', recipes.length));
     } else if (path === '/favourites') {
@@ -215,7 +220,18 @@ export default function App() {
               />
             }
           />
-          <Route path="/recipes" element={<Navigate to="/find" replace />} />
+          <Route
+            path="/recipes"
+            element={
+              <RecipesPage
+                evaluatedRecipes={evaluatedRecipes}
+                totalRecipeCount={recipes.length}
+                favourites={favourites}
+                onToggleFavourite={handleToggleFavourite}
+                onOpenRecipe={handleOpenRecipe}
+              />
+            }
+          />
           <Route
             path="/recipes/:slug"
             element={
@@ -261,6 +277,9 @@ export default function App() {
             </Link>
             <Link to="/popular" className="hover:text-[#2D8A4E] transition-colors">
               Popular Recipes
+            </Link>
+            <Link to="/recipes" className="hover:text-[#2D8A4E] transition-colors">
+              Recipes
             </Link>
             <Link to="/find" className="hover:text-[#2D8A4E] transition-colors">
               Find Recipes

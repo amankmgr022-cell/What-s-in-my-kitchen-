@@ -67,7 +67,7 @@ export function buildHomeSEO(siteUrl = getSiteUrl()): PageSEO {
 }
 
 export function buildStaticPageSEO(
-  path: '/popular' | '/find' | '/favourites' | '/about',
+  path: '/popular' | '/find' | '/recipes' | '/favourites' | '/about',
   recipeCount: number,
   siteUrl = getSiteUrl()
 ): PageSEO {
@@ -92,6 +92,18 @@ export function buildStaticPageSEO(
         title: `Find Recipes by Ingredients | ${SITE_NAME}`,
         description: truncateText(
           `Add ingredients from your kitchen to search ${recipeCount} recipes with exact match scores, smart substitutions, and dietary filters.`,
+          160
+        ),
+        canonicalUrl,
+        ogType: 'website',
+        ogImage,
+        robots: 'index, follow',
+      };
+    case '/recipes':
+      return {
+        title: `Browse All Recipes | ${SITE_NAME}`,
+        description: truncateText(
+          `Browse and search all ${recipeCount} recipes by name, cuisine, food type, difficulty, and cooking time on ${SITE_NAME}.`,
           160
         ),
         canonicalUrl,

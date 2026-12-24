@@ -2,7 +2,7 @@ export type FoodType = 'vegetarian' | 'non-vegetarian' | 'vegan' | 'egg-based';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 export type SortOption = 'best-match' | 'fastest' | 'easiest';
 export type MatchFilter = '50+' | '100' | '80+' | 'all';
-export type PageId = 'home' | 'popular' | 'find' | 'favourites' | 'about' | 'detail';
+export type PageId = 'home' | 'popular' | 'find' | 'recipes' | 'favourites' | 'about' | 'detail';
 
 export interface IngredientItem {
   name: string;

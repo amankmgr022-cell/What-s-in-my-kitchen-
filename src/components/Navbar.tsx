@@ -6,6 +6,7 @@ import type { PageId } from '../types/recipe';
 const PAGE_PATHS: Record<Exclude<PageId, 'detail'>, string> = {
   home: '/',
   popular: '/popular',
+  recipes: '/recipes',
   find: '/find',
   favourites: '/favourites',
   about: '/about',
@@ -24,6 +25,7 @@ export default function Navbar({ activePage, isHome, favouritesCount }: NavbarPr
   const navItems: Array<{ id: Exclude<PageId, 'detail'>; label: string; to: string; meta?: string }> = [
     { id: 'home', label: 'Home', to: PAGE_PATHS.home },
     { id: 'popular', label: 'Popular Recipes', to: PAGE_PATHS.popular },
+    { id: 'recipes', label: 'Recipes', to: PAGE_PATHS.recipes },
     { id: 'find', label: 'Find Recipes', to: PAGE_PATHS.find },
     {
       id: 'favourites',
