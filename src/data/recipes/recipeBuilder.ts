@@ -94,7 +94,7 @@ export function makeRecipe(
   explicitTags?: string[]
 ): Recipe {
   const totalTime = prepTime + cookTime;
-  const imgMeta = RECIPE_IMAGES[imgKey] ||
+  const imgMeta = (RECIPE_IMAGES[imgKey]?.url ? RECIPE_IMAGES[imgKey] : null) ||
     GENERATED_RECIPE_IMAGES[id] || {
       url: '',
       credit: 'Built-in dish illustration',
