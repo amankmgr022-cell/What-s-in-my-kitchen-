@@ -61,7 +61,7 @@ export default function RecipeDetailPage({
 
   // Redirect non-canonical casing/whitespace variants to the canonical lowercase slug
   if (matchedRecipe && canonicalSlug && decodedSlug !== canonicalSlug) {
-    return <Navigate to={`/recipes/${canonicalSlug}`} replace />;
+    return <Navigate to={`/recipes/${canonicalSlug}`} state={location.state} replace />;
   }
 
   if (!recipe || !matchResult) {
@@ -69,6 +69,7 @@ export default function RecipeDetailPage({
   }
 
   const fromPath = (location.state as { from?: string } | null)?.from;
+  const cameFromRecipes = Boolean(fromPath && /^\/recipes(\?|$)/.test(fromPath));
   const handleBack = () => {
     if (fromPath && fromPath.startsWith('/')) {
       navigate(fromPath);
@@ -174,8 +175,11 @@ export default function RecipeDetailPage({
           Home
         </Link>
         <span aria-hidden="true">/</span>
-        <Link to="/find" className="hover:text-[#2D8A4E] transition-colors">
-          Find Recipes
+        <Link
+          to={cameFromRecipes && fromPath ? fromPath : '/find'}
+          className="hover:text-[#2D8A4E] transition-colors"
+        >
+          {cameFromRecipes ? 'Recipes' : 'Find Recipes'}
         </Link>
         <span aria-hidden="true">/</span>
         <span className="text-[#1E2421] font-medium truncate max-w-[260px]" aria-current="page">

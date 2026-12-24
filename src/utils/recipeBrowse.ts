@@ -112,3 +112,69 @@ export function paginateBrowseRecipes(
     endIndex,
   };
 }
+
+const VALID_FOOD_TYPES = new Set<string>(['all', 'vegetarian', 'non-vegetarian', 'vegan', 'egg-based']);
+const VALID_DIFFICULTIES = new Set<string>(['all', 'Easy', 'Medium', 'Hard']);
+const VALID_MAX_TIMES = new Set<string>(['all', '15', '30', '45', '60', '90']);
+const VALID_SORT_OPTIONS = new Set<string>(['name-asc', 'time-asc', 'time-desc']);
+
+export function parseBrowseSearchParams(
+  searchParams: URLSearchParams,
+  availableCuisines: string[]
+): { filters: BrowseRecipeFilters; page: number } {
+  const rawQuery = searchParams.get('q') ?? '';
+  const rawCuisine = searchParams.get('cuisine') ?? 'all';
+  const rawFoodType = searchParams.get('foodType') ?? 'all';
+  const rawDifficulty = searchParams.get('difficulty') ?? 'all';
+  const rawMaxTime = searchParams.get('maxTime') ?? 'all';
+  const rawSort = searchParams.get('sort') ?? 'name-asc';
+  const rawPage = searchParams.get('page');
+
+  const cuisineSet = new Set(availableCuisines);
+  const parsedPage = rawPage ? Number.parseInt(rawPage, 10) : 1;
+  const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+
+  return {
+    filters: {
+      searchQuery: rawQuery,
+      cuisine: cuisineSet.has(rawCuisine) ? rawCuisine : 'all',
+      foodType: (VALID_FOOD_TYPES.has(rawFoodType) ? rawFoodType : 'all') as 'all' | FoodType,
+      difficulty: (VALID_DIFFICULTIES.has(rawDifficulty) ? rawDifficulty : 'all') as 'all' | Difficulty,
+      maxTime: VALID_MAX_TIMES.has(rawMaxTime) ? rawMaxTime : 'all',
+      sortBy: (VALID_SORT_OPTIONS.has(rawSort) ? rawSort : 'name-asc') as BrowseSortOption,
+    },
+    page,
+  };
+}
+
+export function buildBrowseSearchParams(
+  filters: BrowseRecipeFilters,
+  page: number
+): URLSearchParams {
+  const params = new URLSearchParams();
+
+  if (filters.searchQuery.length > 0 && filters.searchQuery.trim().length > 0) {
+    params.set('q', filters.searchQuery);
+  }
+  if (filters.cuisine !== 'all') {
+    params.set('cuisine', filters.cuisine);
+  }
+  if (filters.foodType !== 'all') {
+    params.set('foodType', filters.foodType);
+  }
+  if (filters.difficulty !== 'all') {
+    params.set('difficulty', filters.difficulty);
+  }
+  if (filters.maxTime !== 'all') {
+    params.set('maxTime', filters.maxTime);
+  }
+  if (filters.sortBy !== 'name-asc') {
+    params.set('sort', filters.sortBy);
+  }
+  if (Number.isFinite(page) && page > 1) {
+    params.set('page', String(Math.floor(page)));
+  }
+
+  return params;
+}
+

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import RecipeCard from '../components/RecipeCard';
 import { getAvailableCuisines } from '../services/recipeRepository';
@@ -7,8 +7,10 @@ import type { Difficulty, FoodType, MatchResult } from '../types/recipe';
 import {
   BROWSE_PAGE_SIZE,
   DEFAULT_BROWSE_FILTERS,
+  buildBrowseSearchParams,
   filterAndSortBrowseRecipes,
   paginateBrowseRecipes,
+  parseBrowseSearchParams,
   type BrowseRecipeFilters,
   type BrowseSortOption,
 } from '../utils/recipeBrowse';
@@ -28,12 +30,16 @@ export default function RecipesPage({
   onToggleFavourite,
   onOpenRecipe,
 }: RecipesPageProps) {
-  const [filters, setFilters] = useState<BrowseRecipeFilters>(DEFAULT_BROWSE_FILTERS);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const cuisines = useMemo(() => ['all', ...getAvailableCuisines()], []);
+
+  const { filters, page: requestedPage } = useMemo(
+    () => parseBrowseSearchParams(searchParams, cuisines),
+    [searchParams, cuisines]
+  );
 
   const filteredRecipes = useMemo(
     () => filterAndSortBrowseRecipes(evaluatedRecipes, filters),
@@ -41,11 +47,11 @@ export default function RecipesPage({
   );
 
   const pagination = useMemo(
-    () => paginateBrowseRecipes(filteredRecipes, currentPage, BROWSE_PAGE_SIZE),
-    [filteredRecipes, currentPage]
+    () => paginateBrowseRecipes(filteredRecipes, requestedPage, BROWSE_PAGE_SIZE),
+    [filteredRecipes, requestedPage]
   );
 
-  const { pageItems, totalItems, totalPages, startIndex, endIndex } = pagination;
+  const { pageItems, totalItems, totalPages, currentPage, startIndex, endIndex } = pagination;
 
   const activeFilterCount =
     (filters.cuisine !== 'all' ? 1 : 0) +
@@ -56,36 +62,28 @@ export default function RecipesPage({
   const hasSearch = filters.searchQuery.trim().length > 0;
   const hasAnyActiveControl = hasSearch || activeFilterCount > 0;
 
-  // Reset to page 1 whenever search, filters, or sort order changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    filters.searchQuery,
-    filters.cuisine,
-    filters.foodType,
-    filters.difficulty,
-    filters.maxTime,
-    filters.sortBy,
-  ]);
-
   const updateFilter = <K extends keyof BrowseRecipeFilters>(
     key: K,
     value: BrowseRecipeFilters[K]
   ) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    const nextFilters = { ...filters, [key]: value };
+    setSearchParams(buildBrowseSearchParams(nextFilters, 1), { replace: true });
   };
 
   const handleClearSearch = () => {
-    setFilters((prev) => ({ ...prev, searchQuery: '' }));
+    const nextFilters = { ...filters, searchQuery: '' };
+    setSearchParams(buildBrowseSearchParams(nextFilters, 1), { replace: true });
   };
 
   const handleResetAll = () => {
-    setFilters(DEFAULT_BROWSE_FILTERS);
+    setSearchParams(buildBrowseSearchParams(DEFAULT_BROWSE_FILTERS, 1), { replace: true });
   };
 
   const goToPage = (page: number) => {
     const next = Math.min(Math.max(1, page), totalPages);
-    setCurrentPage(next);
+    if (next !== currentPage) {
+      setSearchParams(buildBrowseSearchParams(filters, next), { replace: false });
+    }
     resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
