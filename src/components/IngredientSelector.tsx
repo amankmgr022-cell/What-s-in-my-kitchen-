@@ -12,9 +12,31 @@ const SHORT_CATEGORY_LABELS: Record<string, string> = {
   'grains-and-cereals': 'Grains',
   'pulses-and-legumes': 'Legumes',
   'spices-and-herbs': 'Spices',
-  'sauces-and-condiments': 'Sauces',
+  'sauces-and-condiments': 'Oils & sauces',
   'nuts-and-seeds': 'Nuts & seeds',
+  'baking-ingredients': 'Baking',
+  'beverages-and-pantry': 'Beverages',
 };
+
+function IngredientVisual({ name, icon, image }: { name: string; icon: string; image?: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  if (image && !imgFailed) {
+    return (
+      <img
+        src={image}
+        alt={name}
+        className="w-4 h-4 rounded-sm object-cover shrink-0"
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
+  return (
+    <span aria-hidden="true" className="text-sm leading-none shrink-0">
+      {icon}
+    </span>
+  );
+}
 
 interface IngredientSelectorProps {
   selectedIngredients: string[];
@@ -56,7 +78,8 @@ export default function IngredientSelector({
         (item) =>
           item.name.toLowerCase().includes(q) ||
           normalizeIngredient(item.name).includes(q) ||
-          item.categoryName.toLowerCase().includes(q)
+          item.categoryName.toLowerCase().includes(q) ||
+          (item.aliases?.some((a) => a.toLowerCase().includes(q)) ?? false)
       );
     }
     const category = INGREDIENT_CATEGORIES.find((c) => c.id === activeCategory);
@@ -152,7 +175,9 @@ export default function IngredientSelector({
           <h3 className="font-sans text-xs font-semibold text-[#525F58] tracking-wide">
             Browse by category
           </h3>
-          <span className="text-[11px] text-[#6B7770] tabular-nums">10 categories</span>
+          <span className="text-[11px] text-[#6B7770] tabular-nums">
+            {INGREDIENT_CATEGORIES.length} categories
+          </span>
         </div>
 
         {/* Library search */}
@@ -256,9 +281,7 @@ export default function IngredientSelector({
                       : 'bg-white border-[#E4DFD3] text-[#1E2421] hover:bg-[#FAF8F3] hover:border-[#CFC8B7]'
                   }`}
                 >
-                  <span aria-hidden="true" className="text-sm leading-none shrink-0">
-                    {item.icon}
-                  </span>
+                  <IngredientVisual name={item.name} icon={item.icon} image={item.image} />
                   <span className="flex-1 truncate">{item.name}</span>
                   {isSelected ? (
                     <Check className="w-3.5 h-3.5 text-[#2D8A4E] shrink-0" strokeWidth={2.5} />

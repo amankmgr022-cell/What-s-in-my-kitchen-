@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import IngredientSelector from '../components/IngredientSelector';
 import RecipeCard from '../components/RecipeCard';
-import { POPULAR_INGREDIENTS } from '../data/ingredientLibrary';
+import { ALL_LIBRARY_INGREDIENTS, POPULAR_INGREDIENTS } from '../data/ingredientLibrary';
 import { HERO_SPREAD_IMAGE } from '../data/recipes/imageRegistry';
 import { getAvailableCuisines, queryEvaluatedRecipes } from '../services/recipeRepository';
 import type {
@@ -81,6 +81,16 @@ export default function FindRecipesPage({
     [selectedIngredients]
   );
 
+  const aliasMap = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const item of ALL_LIBRARY_INGREDIENTS) {
+      if (item.aliases?.length) {
+        map.set(normalizeIngredient(item.name), item.aliases.map((a) => a.toLowerCase()));
+      }
+    }
+    return map;
+  }, []);
+
   const suggestions = useMemo(() => {
     const q = heroInput.trim().toLowerCase();
     if (!q) return [];
@@ -89,14 +99,15 @@ export default function FindRecipesPage({
     for (const item of allKnownIngredients) {
       const norm = normalizeIngredient(item);
       if (seen.has(norm)) continue;
-      if (item.toLowerCase().includes(q) || norm.includes(q)) {
+      const aliasHit = aliasMap.get(norm)?.some((a) => a.includes(q)) ?? false;
+      if (item.toLowerCase().includes(q) || norm.includes(q) || aliasHit) {
         seen.add(norm);
         list.push(item);
       }
-      if (list.length >= 6) break;
+      if (list.length >= 8) break;
     }
     return list;
-  }, [heroInput, allKnownIngredients]);
+  }, [heroInput, allKnownIngredients, aliasMap]);
 
   const handleHeroAdd = (overrideVal?: string) => {
     const raw = typeof overrideVal === 'string' ? overrideVal : heroInput;

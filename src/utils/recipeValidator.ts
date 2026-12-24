@@ -5,16 +5,28 @@ const VALID_DIFFICULTIES = new Set(['Easy', 'Medium', 'Hard']);
 
 const NON_VEGAN_ITEMS = new Set([
   'chicken', 'chicken breast', 'chicken thigh', 'ground chicken',
-  'beef', 'ground beef', 'lamb', 'ground lamb', 'bacon', 'turkey', 'sausage',
-  'fish', 'salmon', 'shrimp', 'tuna', 'cod', 'egg', 'milk', 'butter', 'ghee',
-  'cream', 'yogurt', 'greek yogurt', 'cheese', 'cheddar', 'mozzarella',
-  'parmesan', 'feta cheese', 'paneer', 'mayonnaise', 'honey', 'chicken broth',
+  'beef', 'ground beef', 'beef broth', 'lamb', 'ground lamb', 'pork', 'pork belly',
+  'pork shoulder', 'ground pork', 'pork broth', 'bacon', 'ham', 'prosciutto',
+  'pancetta', 'turkey', 'duck', 'sausage', 'lard', 'gelatin',
+  'fish', 'salmon', 'shrimp', 'prawns', 'tuna', 'cod', 'crab', 'squid',
+  'mussels', 'clams', 'anchovy', 'anchovies', 'fish sauce', 'oyster sauce',
+  'worcestershire sauce', 'egg', 'eggs', 'egg yolk', 'egg white',
+  'milk', 'buttermilk', 'condensed milk', 'evaporated milk', 'whey',
+  'butter', 'ghee', 'cream', 'heavy cream', 'whipping cream', 'sour cream',
+  'cream cheese', 'mascarpone', 'yogurt', 'greek yogurt', 'curd',
+  'cheese', 'cheddar', 'mozzarella', 'parmesan', 'feta cheese', 'feta',
+  'ricotta', 'gouda', 'gruyere', 'swiss cheese', 'blue cheese', 'goat cheese',
+  'halloumi', 'paneer', 'mayonnaise', 'honey', 'chicken broth',
 ]);
 
 const MEAT_FISH_ITEMS = new Set([
-  'chicken', 'chicken breast', 'chicken thigh', 'ground chicken',
-  'beef', 'ground beef', 'lamb', 'ground lamb', 'bacon', 'turkey', 'sausage',
-  'fish', 'salmon', 'shrimp', 'tuna', 'cod', 'chicken broth',
+  'chicken', 'chicken breast', 'chicken thigh', 'ground chicken', 'chicken broth',
+  'beef', 'ground beef', 'beef broth', 'lamb', 'ground lamb', 'pork', 'pork belly',
+  'pork shoulder', 'ground pork', 'pork broth', 'bacon', 'ham', 'prosciutto',
+  'pancetta', 'turkey', 'duck', 'sausage', 'lard', 'gelatin',
+  'fish', 'salmon', 'shrimp', 'prawns', 'tuna', 'cod', 'crab', 'squid',
+  'mussels', 'clams', 'anchovy', 'anchovies', 'fish sauce', 'oyster sauce',
+  'worcestershire sauce',
 ]);
 
 export function validateRecipe(recipe: Partial<Recipe>): ValidationResult {
@@ -25,11 +37,17 @@ export function validateRecipe(recipe: Partial<Recipe>): ValidationResult {
     return { valid: false, errors: ['Recipe must be a non-null object.'], warnings };
   }
 
-  for (const field of ['id', 'name', 'description', 'cuisine', 'image'] as const) {
+  for (const field of ['id', 'name', 'description', 'cuisine'] as const) {
     const val = recipe[field];
     if (typeof val !== 'string' || !val.trim()) {
       errors.push(`Missing or invalid required string field: "${field}".`);
     }
+  }
+
+  if (typeof recipe.image !== 'string') {
+    errors.push('Missing or invalid required string field: "image".');
+  } else if (!recipe.image.trim() && !recipe.imageCredit?.trim()) {
+    errors.push('Recipe must provide either an image URL or an imageCredit for the built-in dish card.');
   }
 
   if (!recipe.foodType || !VALID_FOOD_TYPES.has(recipe.foodType)) {
