@@ -75,7 +75,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
       { name: 'Radish', icon: '🫜', aliases: ['radishes'] },
       { name: 'Green Chili', icon: '🌶️', aliases: ['green chilli', 'green chilies', 'green chillies'] },
       { name: 'Red Chili', icon: '🌶️', aliases: ['red chilli', 'red chilies', 'red chillies'] },
-      { name: 'Okra', icon: '🫛', aliases: ['bhindi', 'ladyfinger'] },
+      { name: 'Okra', icon: '🫛', aliases: ['bhindi', 'ladies finger', "lady's finger"] },
       { name: 'Tomatillo', icon: '🍅', aliases: ['tomatillos'] },
       { name: 'Olive', icon: '🫒', aliases: ['olives', 'black olives', 'green olives'] },
       { name: 'Caper', icon: '🫒', aliases: ['capers'] },
@@ -124,13 +124,10 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
     ],
   },
   {
-    id: 'dairy-and-eggs',
-    name: 'Dairy and eggs',
+    id: 'dairy',
+    name: 'Dairy and Dairy Alternatives',
     icon: '🧀',
     items: [
-      { name: 'Egg', icon: '🥚', aliases: ['eggs'] },
-      { name: 'Egg White', icon: '🥚', aliases: ['egg whites'] },
-      { name: 'Egg Yolk', icon: '🥚', aliases: ['egg yolks'] },
       { name: 'Milk', icon: '🥛' },
       { name: 'Buttermilk', icon: '🥛' },
       { name: 'Condensed Milk', icon: '🥛', aliases: ['sweetened condensed milk'] },
@@ -167,8 +164,18 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
     ],
   },
   {
+    id: 'eggs',
+    name: 'Eggs',
+    icon: '🥚',
+    items: [
+      { name: 'Egg', icon: '🥚', aliases: ['eggs'] },
+      { name: 'Egg White', icon: '🥚', aliases: ['egg whites'] },
+      { name: 'Egg Yolk', icon: '🥚', aliases: ['egg yolks'] },
+    ],
+  },
+  {
     id: 'meat-and-poultry',
-    name: 'Meat and poultry',
+    name: 'Meat and Poultry',
     icon: '🍗',
     items: [
       { name: 'Chicken Breast', icon: '🍗', aliases: ['boneless chicken breast'] },
@@ -189,7 +196,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
   },
   {
     id: 'fish-and-seafood',
-    name: 'Fish and seafood',
+    name: 'Fish and Seafood',
     icon: '🐟',
     items: [
       { name: 'Fish', icon: '🐟', aliases: ['white fish'] },
@@ -204,7 +211,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
   },
   {
     id: 'grains-and-cereals',
-    name: 'Grains and cereals',
+    name: 'Grains and Cereals',
     icon: '🍚',
     items: [
       { name: 'Rice', icon: '🍚', aliases: ['white rice', 'cooked rice'] },
@@ -225,7 +232,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
       { name: 'Elbow Macaroni', icon: '🍝', aliases: ['macaroni'] },
       { name: 'Lasagna Sheet', icon: '🍝', aliases: ['lasagna sheets'] },
       { name: 'Potato Gnocchi', icon: '🥔', aliases: ['gnocchi'] },
-      { name: 'Rice Noodle', icon: '🍜', aliases: ['rice noodles', 'vermicelli'] },
+      { name: 'Rice Noodle', icon: '🍜', aliases: ['rice noodles', 'rice vermicelli'] },
       { name: 'Wide Rice Noodle', icon: '🍜', aliases: ['wide rice noodles'] },
       { name: 'Hakka Noodle', icon: '🍜', aliases: ['hakka noodles'] },
       { name: 'Ramen Noodle', icon: '🍜', aliases: ['ramen noodles'] },
@@ -278,7 +285,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
   },
   {
     id: 'pulses-and-legumes',
-    name: 'Pulses and legumes',
+    name: 'Pulses, Beans and Lentils',
     icon: '🫘',
     items: [
       { name: 'Chickpea', icon: '🫘', aliases: ['chickpeas', 'garbanzo beans', 'chana', 'kabuli chana'] },
@@ -290,7 +297,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
       { name: 'Chana Dal', icon: '🍲' },
       { name: 'Urad Dal', icon: '🍲' },
       { name: 'Brown Lentil', icon: '🍲', aliases: ['brown lentils'] },
-      { name: 'Black Lentil', icon: '🍲', aliases: ['black lentils', 'urad'] },
+      { name: 'Black Lentil', icon: '🍲', aliases: ['black lentils', 'whole urad', 'black gram'] },
       { name: 'French Green Lentil', icon: '🍲', aliases: ['french green lentils', 'puy lentil'] },
       { name: 'Yellow Split Pea', icon: '🫛', aliases: ['yellow split peas'] },
       { name: 'Black Bean', icon: '🫘', aliases: ['black beans'] },
@@ -306,9 +313,9 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
     ],
   },
   {
-    id: 'spices-and-herbs',
-    name: 'Spices and herbs',
-    icon: '🌿',
+    id: 'spices',
+    name: 'Spices and Seasonings',
+    icon: '🫙',
     items: [
       { name: 'Cumin', icon: '🌿' },
       { name: 'Cumin Seed', icon: '🌿', aliases: ['cumin seeds', 'whole cumin', 'jeera'] },
@@ -339,18 +346,6 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
       { name: 'Sweet Paprika', icon: '🌶️' },
       { name: 'Garlic Powder', icon: '🧄' },
       { name: 'Ginger Powder', icon: '🫚', aliases: ['ground ginger'] },
-      { name: 'Oregano', icon: '🌿', aliases: ['dried oregano', 'fresh oregano'] },
-      { name: 'Basil', icon: '🌿', aliases: ['fresh basil', 'basil leaves'] },
-      { name: 'Cilantro', icon: '🌿', aliases: ['coriander', 'coriander leaves', 'fresh coriander', 'dhaniya'] },
-      { name: 'Parsley', icon: '🌿', aliases: ['fresh parsley', 'parsley leaves'] },
-      { name: 'Mint', icon: '🌱', aliases: ['fresh mint', 'mint leaves'] },
-      { name: 'Dried Mint', icon: '🌱' },
-      { name: 'Dill', icon: '🌿', aliases: ['fresh dill'] },
-      { name: 'Chive', icon: '🌿', aliases: ['chives'] },
-      { name: 'Thyme', icon: '🌿', aliases: ['fresh thyme'] },
-      { name: 'Rosemary', icon: '🌿', aliases: ['fresh rosemary'] },
-      { name: 'Sage Leaf', icon: '🌿', aliases: ['sage leaves', 'sage'] },
-      { name: 'Lemongrass', icon: '🌿', aliases: ['lemon grass'] },
       { name: 'Cinnamon', icon: '🪵', aliases: ['ground cinnamon', 'cinnamon powder'] },
       { name: 'Cinnamon Stick', icon: '🪵', aliases: ['cinnamon sticks'] },
       { name: 'Cardamom', icon: '🟢', aliases: ['cardamom pods', 'green cardamom'] },
@@ -363,19 +358,38 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
       { name: 'Fennel Seed', icon: '🌿', aliases: ['fennel seeds', 'saunf'] },
       { name: 'Fennel Powder', icon: '🌿', aliases: ['ground fennel'] },
       { name: 'Fenugreek Seed', icon: '🟡', aliases: ['fenugreek seeds', 'methi seeds'] },
-      { name: 'Fenugreek Leaf', icon: '🍃', aliases: ['fenugreek leaves', 'kasuri methi'] },
       { name: 'Caraway Seed', icon: '🌿', aliases: ['caraway seeds'] },
       { name: 'Carom Seed', icon: '🌿', aliases: ['carom seeds', 'ajwain'] },
       { name: 'Nigella Seed', icon: '⚫', aliases: ['nigella seeds', 'kalonji'] },
-      { name: 'Curry Leaf', icon: '🍃', aliases: ['curry leaves'] },
-      { name: 'Bay Leaf', icon: '🍃', aliases: ['bay leaves'] },
       { name: 'Curry Powder', icon: '🟡' },
       { name: 'Nutritional Yeast', icon: '🟡' },
     ],
   },
   {
+    id: 'herbs',
+    name: 'Herbs',
+    icon: '🌿',
+    items: [
+      { name: 'Oregano', icon: '🌿', aliases: ['dried oregano', 'fresh oregano'] },
+      { name: 'Basil', icon: '🌿', aliases: ['fresh basil', 'basil leaves'] },
+      { name: 'Cilantro', icon: '🌿', aliases: ['coriander', 'coriander leaves', 'fresh coriander', 'dhaniya'] },
+      { name: 'Parsley', icon: '🌿', aliases: ['fresh parsley', 'parsley leaves'] },
+      { name: 'Mint', icon: '🌱', aliases: ['fresh mint', 'mint leaves'] },
+      { name: 'Dried Mint', icon: '🌱' },
+      { name: 'Dill', icon: '🌿', aliases: ['fresh dill'] },
+      { name: 'Chive', icon: '🌿', aliases: ['chives'] },
+      { name: 'Thyme', icon: '🌿', aliases: ['fresh thyme'] },
+      { name: 'Rosemary', icon: '🌿', aliases: ['fresh rosemary'] },
+      { name: 'Sage Leaf', icon: '🌿', aliases: ['sage leaves', 'sage'] },
+      { name: 'Lemongrass', icon: '🌿', aliases: ['lemon grass'] },
+      { name: 'Fenugreek Leaf', icon: '🍃', aliases: ['fenugreek leaves', 'kasuri methi'] },
+      { name: 'Curry Leaf', icon: '🍃', aliases: ['curry leaves'] },
+      { name: 'Bay Leaf', icon: '🍃', aliases: ['bay leaves'] },
+    ],
+  },
+  {
     id: 'sauces-and-condiments',
-    name: 'Oils, sauces and condiments',
+    name: 'Oils and Condiments',
     icon: '🫙',
     items: [
       { name: 'Olive Oil', icon: '🫒', aliases: ['extra virgin olive oil'] },
@@ -433,7 +447,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
   },
   {
     id: 'nuts-and-seeds',
-    name: 'Nuts and seeds',
+    name: 'Nuts and Seeds',
     icon: '🥜',
     items: [
       { name: 'Peanut', icon: '🥜', aliases: ['peanuts'] },
@@ -453,7 +467,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
   },
   {
     id: 'baking-ingredients',
-    name: 'Baking ingredients',
+    name: 'Baking Ingredients',
     icon: '🧁',
     items: [
       { name: 'Active Dry Yeast', icon: '🍞', aliases: ['instant yeast', 'dry yeast'] },
@@ -483,7 +497,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
   },
   {
     id: 'beverages-and-pantry',
-    name: 'Beverages and pantry',
+    name: 'Other Pantry Items',
     icon: '☕',
     items: [
       { name: 'Water', icon: '💧', aliases: ['warm water', 'cold water', 'hot water'] },

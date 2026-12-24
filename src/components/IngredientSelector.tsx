@@ -6,16 +6,18 @@ import { normalizeIngredient } from '../utils/ingredientMatcher';
 const SHORT_CATEGORY_LABELS: Record<string, string> = {
   vegetables: 'Vegetables',
   fruits: 'Fruits',
-  'dairy-and-eggs': 'Dairy & eggs',
+  dairy: 'Dairy & alt.',
+  eggs: 'Eggs',
   'meat-and-poultry': 'Meat',
   'fish-and-seafood': 'Seafood',
   'grains-and-cereals': 'Grains',
   'pulses-and-legumes': 'Legumes',
-  'spices-and-herbs': 'Spices',
+  spices: 'Spices',
+  herbs: 'Herbs',
   'sauces-and-condiments': 'Oils & sauces',
   'nuts-and-seeds': 'Nuts & seeds',
   'baking-ingredients': 'Baking',
-  'beverages-and-pantry': 'Beverages',
+  'beverages-and-pantry': 'Pantry & drinks',
 };
 
 function IngredientVisual({ name, icon, image }: { name: string; icon: string; image?: string }) {
@@ -193,7 +195,7 @@ export default function IngredientSelector({
           />
         </div>
 
-        {/* Compact 10-category selector */}
+        {/* Category selector */}
         {!isSearching && (
           <div
             className="flex flex-wrap gap-1.5"
