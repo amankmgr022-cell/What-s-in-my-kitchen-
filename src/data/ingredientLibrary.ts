@@ -145,6 +145,7 @@ export const INGREDIENT_CATEGORIES: IngredientCategory[] = [
       { name: 'Parmesan', icon: '🧀', aliases: ['parmesan cheese', 'parmigiano'] },
       { name: 'Feta Cheese', icon: '🧀', aliases: ['feta'] },
       { name: 'Gruyere', icon: '🧀', aliases: ['gruyere cheese'] },
+      { name: 'Brie', icon: '🧀', aliases: ['brie cheese'] },
       { name: 'Swiss Cheese', icon: '🧀', aliases: ['swiss'] },
       { name: 'Blue Cheese', icon: '🧀' },
       { name: 'Goat Cheese', icon: '🧀' },

@@ -27,6 +27,7 @@ export interface Recipe {
   imageSourceUrl: string;
   ingredients: IngredientItem[];
   instructions: string[];
+  tags?: string[];
 }
 
 export interface SubstitutedMatch {

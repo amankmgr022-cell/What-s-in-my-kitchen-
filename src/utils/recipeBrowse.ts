@@ -35,10 +35,10 @@ export function filterAndSortBrowseRecipes(
 
   const filtered = evaluatedList.filter(({ recipe }) => {
     if (queryTokens.length > 0) {
-      const lowerName = recipe.name.toLowerCase();
-      // Every search token must appear in the recipe name so specific queries
-      // like "Papdi Chaat" never pull in unrelated dishes.
-      const allTokensMatch = queryTokens.every((token) => lowerName.includes(token));
+      const searchable = `${recipe.name} ${(recipe.tags || []).join(' ')}`.toLowerCase();
+      // Every search token must match so specific queries like "Papdi Chaat"
+      // never pull in unrelated dishes.
+      const allTokensMatch = queryTokens.every((token) => searchable.includes(token));
       if (!allTokensMatch) return false;
     }
 

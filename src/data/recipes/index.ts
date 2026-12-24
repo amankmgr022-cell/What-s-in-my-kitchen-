@@ -17,6 +17,16 @@ import { europeanExtraRecipes } from './europeanExtra';
 import { asianExtraRecipes } from './asianExtra';
 import { americasAndMenaExtraRecipes } from './americasAndMenaExtra';
 import { quickSnacksAndSaladsRecipes } from './quickSnacksAndSalads';
+import { indianWave2Recipes } from './indianWave2';
+import { italianWave2Recipes } from './italianWave2';
+import { eastAsianWave2Recipes } from './eastAsianWave2';
+import { southeastAsianWave2Recipes } from './southeastAsianWave2';
+import { europeanWave2Recipes } from './europeanWave2';
+import { americasWave2Recipes } from './americasWave2';
+import { menaAfricaWave2Recipes } from './menaAfricaWave2';
+import { breakfastSnacksWave2Recipes } from './breakfastSnacksWave2';
+import { soupsSaladsWave2Recipes } from './soupsSaladsWave2';
+import { dessertsDrinksWave2Recipes } from './dessertsDrinksWave2';
 
 export const recipes: Recipe[] = [
   ...indianRecipes,
@@ -37,4 +47,14 @@ export const recipes: Recipe[] = [
   ...asianExtraRecipes,
   ...americasAndMenaExtraRecipes,
   ...quickSnacksAndSaladsRecipes,
+  ...indianWave2Recipes,
+  ...italianWave2Recipes,
+  ...eastAsianWave2Recipes,
+  ...southeastAsianWave2Recipes,
+  ...europeanWave2Recipes,
+  ...americasWave2Recipes,
+  ...menaAfricaWave2Recipes,
+  ...breakfastSnacksWave2Recipes,
+  ...soupsSaladsWave2Recipes,
+  ...dessertsDrinksWave2Recipes,
 ];
